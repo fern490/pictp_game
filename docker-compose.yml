@@ -1,0 +1,14 @@
+services:
+  game-visual:
+    build:
+      context: ./game-browser
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    restart: always
+
+  game-controller:
+    build:
+      context: ./game-pd
+      dockerfile: Dockerfile
+    restart: always
