@@ -1,4 +1,4 @@
-name: CI Pipeline - Build and Push
+name: CI/CD Pipeline - Build, Push and Deploy
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [ "main", "master" ]
 
 jobs:
-  build-and-push:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -35,3 +35,16 @@ jobs:
           file: ./game-browser/Dockerfile
           push: true
           tags: ferdn/pictp-game-visual:latest
+
+      - name: Desplegar en la VM vía SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ~/pictp_game
+            git pull origin main
+            docker compose pull
+            docker compose up -d --force-recreate
+
